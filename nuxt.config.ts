@@ -43,4 +43,12 @@ export default defineNuxtConfig({
       include: ['@umoteam/editor'],
     },
   },
+
+  // types/ non è tra le cartelle che il progetto che estende il layer controlla con TypeScript:
+  // senza questo riferimento il suo typecheck non trova le dichiarazioni di @umoteam/editor
+  hooks: {
+    'prepare:types'({ references }) {
+      references.push({ path: join(currentDir, './types/umo-editor.d.ts') })
+    },
+  },
 })

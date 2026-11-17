@@ -40,8 +40,23 @@ const admin = useBlogAdmin()
 const editorRef = shallowRef<any>(null)
 let silentSave = false
 
+const editorKey = `nuxt-blog-${props.editorKey}`
+const smallScreen = window.matchMedia('(max-width: 767px)').matches
+
+// Sul telefono la pagina A4 (21 cm) non entra e il testo resta tagliato: si parte dalla vista "web",
+// che occupa la larghezza disponibile. Umo legge la vista da localStorage (se manca usa sempre "page"),
+// quindi la si imposta lì, solo se l'utente non ne ha già scelta una.
+try {
+  const layoutKey = `umo-editor:${editorKey}:layout`
+  if (smallScreen && localStorage.getItem(layoutKey) === null) {
+    localStorage.setItem(layoutKey, 'web')
+  }
+} catch {
+  // localStorage non disponibile: resta la vista predefinita
+}
+
 const options = {
-  editorKey: `nuxt-blog-${props.editorKey}`,
+  editorKey,
   locale: blog.editorLocale,
   document: {
     content: props.content,
@@ -54,6 +69,11 @@ const options = {
     defaultMode: 'ribbon',
     menus: ['base', 'insert', 'table', 'tools'],
   },
+  // Margini da documento Word (3,18 cm per lato): sul telefono lascerebbero al testo pochi centimetri.
+  // Riguardano solo la visualizzazione nell'editor, non l'HTML salvato.
+  ...(smallScreen && {
+    page: { defaultMargin: { left: 0.5, right: 0.5, top: 0.5, bottom: 0.5 } },
+  }),
   async onSave() {
     if (!silentSave) emit('save')
     return true

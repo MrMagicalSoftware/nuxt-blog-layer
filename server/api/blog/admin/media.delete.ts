@@ -9,7 +9,7 @@ import { blogStore, toBlogHttpError } from '../../../utils/blogStore'
 export default defineEventHandler(async (event) => {
   requireBlogAdmin(event)
   const body = await readBody<{ url?: unknown }>(event).catch(() => null)
-  const name = typeof body?.url === 'string' ? basename(body.url.split('?')[0]) : ''
+  const name = typeof body?.url === 'string' ? basename(body.url.split('?')[0] ?? '') : ''
   if (!isBlogMediaName(name)) return { ok: true, deleted: false }
 
   try {

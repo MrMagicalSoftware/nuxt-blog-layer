@@ -55,7 +55,7 @@ export function blogMediaPath(name: string) {
 export function extractBlogMediaNames(html: string): Set<string> {
   const names = new Set<string>()
   const re = /\/(?:blog-media|uploads)\/([0-9a-f-]{36}\.[a-z0-9]{1,5})/g
-  for (const match of html.matchAll(re)) names.add(match[1])
+  for (const match of html.matchAll(re)) if (match[1]) names.add(match[1])
   return names
 }
 

@@ -178,10 +178,12 @@ function update(slug: string, input: BlogArticleUpdateInput): Promise<BlogArticl
   return withLock(async () => {
     const articles = await readAll()
     const idx = articles.findIndex((a) => a.slug === slug)
-    if (idx === -1) throw new BlogError('Articolo non trovato', 404)
-    articles[idx] = { ...articles[idx], ...patch, slug, updatedAt: new Date().toISOString() }
+    const current = articles[idx]
+    if (!current) throw new BlogError('Articolo non trovato', 404)
+    const updated: BlogArticle = { ...current, ...patch, slug, updatedAt: new Date().toISOString() }
+    articles[idx] = updated
     await writeAll(articles)
-    return articles[idx]
+    return updated
   })
 }
 
