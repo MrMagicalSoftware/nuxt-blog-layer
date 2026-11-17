@@ -2,6 +2,11 @@
   "name": "nuxt-blog-layer",
   "version": "0.1.0",
   "description": "Nuxt layer riutilizzabile: blog pubblico + area admin con CRUD articoli, editor visuale e upload media.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MrMagicalSoftware/nuxt-blog-layer.git"
+  },
   "type": "module",
   "main": "./nuxt.config.ts",
   "files": [
@@ -16,7 +21,8 @@
     "server",
     "types",
     "utils",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "dev": "nuxi dev .playground",

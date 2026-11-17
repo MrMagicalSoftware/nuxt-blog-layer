@@ -19,7 +19,7 @@ Funziona su Nuxt 3.13 e successivi (anche Nuxt 4), con o senza Tailwind.
 ### Opzione A: da GitHub (consigliata per più progetti)
 
 ```bash
-npm install github:<utente>/nuxt-blog-layer
+npm install github:MrMagicalSoftware/nuxt-blog-layer
 ```
 
 ### Opzione B: cartella locale (sviluppo)
@@ -260,3 +260,7 @@ npm run typecheck
 ```
 
 La cartella `.playground/` è un sito Nuxt minimo che estende il layer, come farebbe un progetto reale.
+
+## Licenza
+
+[MIT](LICENSE)
