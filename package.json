@@ -1,0 +1,40 @@
+{
+  "name": "nuxt-blog-layer",
+  "version": "0.1.0",
+  "description": "Nuxt layer riutilizzabile: blog pubblico + area admin con CRUD articoli, editor visuale e upload media.",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "files": [
+    "app.config.ts",
+    "nuxt.config.ts",
+    "assets",
+    "components",
+    "composables",
+    "layouts",
+    "middleware",
+    "pages",
+    "server",
+    "types",
+    "utils",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "nuxi dev .playground",
+    "build": "nuxi build .playground",
+    "preview": "node .playground/.output/server/index.mjs",
+    "typecheck": "nuxi typecheck .playground"
+  },
+  "dependencies": {
+    "@umoteam/editor": "^10.2.1"
+  },
+  "peerDependencies": {
+    "nuxt": "^3.13.0 || ^4.0.0"
+  },
+  "devDependencies": {
+    "nuxt": "^3.21.0",
+    "typescript": "^6.0.3",
+    "vue": "^3.5.13",
+    "vue-router": "^4.4.5",
+    "vue-tsc": "^3.3.14"
+  }
+}

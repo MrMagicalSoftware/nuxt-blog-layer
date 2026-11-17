@@ -1,0 +1,205 @@
+/*
+ * nuxt-blog-layer — stili.
+ * Tutte le classi hanno il prefisso .nb- e sono avvolte in :where(), quindi
+ * specificità zero: qualsiasi regola del progetto le sovrascrive.
+ *
+ * Per adattare il blog alla grafica del sito basta ridefinire le variabili,
+ * ad esempio nel CSS globale del progetto:
+ *
+ *   :root {
+ *     --nb-bg: #0a0d12;
+ *     --nb-text: #e6edf3;
+ *     --nb-accent: #f5a524;
+ *     --nb-font-display: 'Space Grotesk', sans-serif;
+ *   }
+ */
+:root {
+  --nb-bg: #ffffff;
+  --nb-surface: #f7f7f8;
+  --nb-text: #18181b;
+  --nb-muted: #52525b;
+  --nb-dim: #71717a;
+  --nb-border: #e4e4e7;
+  --nb-border-strong: #c4c4cc;
+  --nb-accent: #2563eb;
+  --nb-accent-text: #ffffff;
+  --nb-success: #15803d;
+  --nb-danger: #b91c1c;
+  --nb-radius: 10px;
+  --nb-font-body: inherit;
+  --nb-font-display: inherit;
+  --nb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --nb-container: 64rem;
+  --nb-container-narrow: 46rem;
+}
+
+:where(.nb-root) {
+  color: var(--nb-text);
+  font-family: var(--nb-font-body);
+  line-height: 1.5;
+}
+:where(.nb-root) *,
+:where(.nb-root) *::before,
+:where(.nb-root) *::after {
+  box-sizing: border-box;
+}
+
+/* ---- Layout ---------------------------------------------------------- */
+:where(.nb-container) {
+  width: 100%;
+  max-width: var(--nb-container);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+:where(.nb-container--narrow) { max-width: var(--nb-container-narrow); }
+:where(.nb-page) { padding-block: 3rem 4rem; }
+:where(.nb-page__header) { margin-bottom: 2.5rem; }
+:where(.nb-stack) { display: flex; flex-direction: column; gap: 1.25rem; }
+:where(.nb-grid-2) { display: grid; gap: 1rem; }
+@media (min-width: 640px) {
+  :where(.nb-grid-2) { grid-template-columns: 1fr 1fr; }
+}
+:where(.nb-toolbar) {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem;
+}
+:where(.nb-actions) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+:where(.nb-spacer) { flex: 1; }
+:where(.nb-center) { min-height: 80vh; display: grid; place-items: center; padding: 1.25rem; }
+:where(.nb-filters) { display: flex; gap: 0.75rem; }
+:where(.nb-filters) > :first-child { flex: 1; }
+
+/* ---- Tipografia ------------------------------------------------------- */
+:where(.nb-h1) {
+  margin: 0.5rem 0 0; font-family: var(--nb-font-display);
+  font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; font-weight: 700;
+}
+:where(.nb-h2) {
+  margin: 0.25rem 0 0; font-family: var(--nb-font-display);
+  font-size: 1.5rem; line-height: 1.25; font-weight: 700;
+}
+:where(.nb-lead) { margin: 1rem 0 0; font-size: 1.125rem; color: var(--nb-muted); }
+:where(.nb-eyebrow) {
+  margin: 0; font-family: var(--nb-font-mono); font-size: 0.75rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--nb-accent);
+}
+:where(.nb-meta) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;
+  font-family: var(--nb-font-mono); font-size: 0.8rem; color: var(--nb-dim);
+}
+:where(.nb-hint) { margin: 0.25rem 0 0; font-size: 0.8rem; color: var(--nb-dim); }
+:where(.nb-empty) { padding: 2.5rem 1rem; text-align: center; color: var(--nb-muted); }
+:where(.nb-link) { color: var(--nb-accent); text-decoration: none; }
+:where(.nb-link):hover { text-decoration: underline; }
+:where(.nb-back) { display: inline-block; margin-bottom: 1.5rem; font-size: 0.9rem; }
+:where(.nb-text-danger) { color: var(--nb-danger); }
+
+/* ---- Card ed elenco ------------------------------------------------------ */
+:where(.nb-list) { display: grid; gap: 1.25rem; }
+:where(.nb-card) {
+  display: block; padding: 1.5rem; background: var(--nb-surface);
+  border: 1px solid var(--nb-border); border-radius: var(--nb-radius); color: inherit;
+}
+:where(.nb-card--link) { text-decoration: none; transition: border-color 0.15s, transform 0.15s; }
+:where(.nb-card--link):hover { border-color: var(--nb-border-strong); transform: translateY(-1px); }
+:where(.nb-card__title) {
+  margin: 0.75rem 0 0; font-family: var(--nb-font-display); font-size: 1.25rem; font-weight: 600;
+}
+:where(.nb-card__text) { margin: 0.6rem 0 0; color: var(--nb-muted); font-size: 0.95rem; }
+
+/* ---- Form ------------------------------------------------------------- */
+:where(.nb-field) { display: flex; flex-direction: column; gap: 0.4rem; }
+:where(.nb-label) { font-size: 0.875rem; color: var(--nb-muted); }
+:where(.nb-input) {
+  width: 100%; padding: 0.6rem 0.75rem; font: inherit; color: var(--nb-text);
+  background: var(--nb-bg); border: 1px solid var(--nb-border-strong); border-radius: calc(var(--nb-radius) * 0.6);
+  outline: none;
+}
+:where(.nb-input):focus { border-color: var(--nb-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nb-accent) 20%, transparent); }
+:where(.nb-input):disabled { background: var(--nb-surface); color: var(--nb-dim); }
+:where(.nb-input--auto) { width: auto; }
+:where(.nb-check) { display: flex; align-items: center; gap: 0.5rem; align-self: end; padding-bottom: 0.6rem; font-size: 0.9rem; }
+:where(.nb-check) input { width: 1rem; height: 1rem; accent-color: var(--nb-accent); }
+:where(.nb-login) { width: 100%; max-width: 24rem; display: flex; flex-direction: column; gap: 1rem; padding: 2rem; }
+
+/* ---- Pulsanti ---------------------------------------------------------- */
+:where(.nb-btn) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.6rem 1.1rem; font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1.2;
+  border: 1px solid transparent; border-radius: calc(var(--nb-radius) * 0.6);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+:where(.nb-btn):disabled { opacity: 0.55; cursor: not-allowed; }
+:where(.nb-btn--primary) { background: var(--nb-accent); color: var(--nb-accent-text); }
+:where(.nb-btn--primary):hover:not(:disabled) { opacity: 0.9; }
+:where(.nb-btn--ghost) { background: transparent; color: var(--nb-text); border-color: var(--nb-border-strong); }
+:where(.nb-btn--ghost):hover:not(:disabled) { background: var(--nb-surface); }
+:where(.nb-btn--danger) { background: transparent; color: var(--nb-danger); border-color: color-mix(in srgb, var(--nb-danger) 45%, transparent); }
+:where(.nb-btn--danger):hover:not(:disabled) { background: color-mix(in srgb, var(--nb-danger) 8%, transparent); }
+:where(.nb-btn--sm) { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+:where(.nb-btn--block) { width: 100%; }
+
+/* ---- Avvisi e badge ------------------------------------------------------ */
+:where(.nb-alert) {
+  margin: 0; padding: 0.7rem 0.9rem; font-size: 0.9rem; border-radius: calc(var(--nb-radius) * 0.6);
+  border: 1px solid var(--nb-border);
+}
+:where(.nb-alert--danger) {
+  color: var(--nb-danger); border-color: color-mix(in srgb, var(--nb-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--nb-danger) 7%, transparent);
+}
+:where(.nb-badge) {
+  display: inline-block; margin-right: 0.4rem; padding: 0.05rem 0.45rem; font-size: 0.7rem; font-weight: 600;
+  border-radius: 999px; border: 1px solid var(--nb-border-strong); color: var(--nb-dim);
+}
+:where(.nb-badge--ok) { color: var(--nb-success); border-color: color-mix(in srgb, var(--nb-success) 45%, transparent); }
+
+/* ---- Tabella admin ------------------------------------------------------- */
+:where(.nb-table) { border: 1px solid var(--nb-border); border-radius: var(--nb-radius); background: var(--nb-bg); }
+:where(.nb-row) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
+}
+:where(.nb-row) + :where(.nb-row) { border-top: 1px solid var(--nb-border); }
+:where(.nb-row__main) { min-width: 0; flex: 1 1 18rem; }
+:where(.nb-row__title) { font-weight: 600; color: var(--nb-text); text-decoration: none; }
+:where(.nb-row__title):hover { color: var(--nb-accent); }
+:where(.nb-row__actions) { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* ---- Area admin ------------------------------------------------------------ */
+:where(.nb-admin) { min-height: 100vh; background: var(--nb-bg); }
+:where(.nb-admin__bar) {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--nb-border); background: var(--nb-surface);
+}
+:where(.nb-admin__brand) { font-family: var(--nb-font-display); font-weight: 700; color: var(--nb-text); text-decoration: none; }
+:where(.nb-admin__nav) { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; }
+:where(.nb-admin__main) { max-width: 72rem; margin-inline: auto; padding: 2rem 1.25rem 4rem; }
+
+/* ---- Editor ------------------------------------------------------------ */
+:where(.nb-editor) {
+  overflow: hidden; border: 1px solid var(--nb-border-strong); border-radius: var(--nb-radius);
+  background: #fff; color: #18181b;
+}
+:where(.nb-editor__loading) {
+  height: 100%; display: grid; place-items: center; font-size: 0.9rem; color: #71717a;
+}
+
+/* ---- Contenuto articolo ---------------------------------------------------- */
+:where(.nb-prose) { font-size: 1.0625rem; line-height: 1.75; color: var(--nb-muted); overflow-wrap: break-word; }
+:where(.nb-prose) > :first-child { margin-top: 0; }
+:where(.nb-prose) :where(h1, h2, h3, h4) { font-family: var(--nb-font-display); color: var(--nb-text); line-height: 1.3; }
+:where(.nb-prose) h2 { margin: 2.5rem 0 1rem; font-size: 1.5rem; }
+:where(.nb-prose) h3 { margin: 2rem 0 0.75rem; font-size: 1.2rem; }
+:where(.nb-prose) :where(p, ul, ol, table, pre) { margin: 1rem 0; }
+:where(.nb-prose) :where(ul, ol) { padding-left: 1.5rem; }
+:where(.nb-prose) a { color: var(--nb-accent); text-decoration: underline; }
+:where(.nb-prose) :where(img, video) { max-width: 100%; height: auto; margin: 1.5rem 0; border-radius: var(--nb-radius); }
+:where(.nb-prose) blockquote {
+  margin: 1.5rem 0; padding-left: 1rem; border-left: 3px solid var(--nb-accent); color: var(--nb-dim);
+}
+:where(.nb-prose) table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+:where(.nb-prose) :where(th, td) { padding: 0.5rem 0.75rem; border: 1px solid var(--nb-border); text-align: left; }
+:where(.nb-prose) code { font-family: var(--nb-font-mono); font-size: 0.9em; }
+:where(.nb-prose) pre { padding: 1rem; overflow-x: auto; background: var(--nb-surface); border-radius: var(--nb-radius); }
+:where(.nb-prose) hr { margin: 2.5rem 0; border: 0; border-top: 1px solid var(--nb-border); }

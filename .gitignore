@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+.data
+.env
+.env.*
+!.env.example
+.playground/data
+.DS_Store
+*.log
