@@ -44,6 +44,13 @@ export default defineNuxtConfig({
     },
   },
 
+  // I tipi del blog (types/blog.ts) si importano da soli nei progetti che estendono il layer. Nuxt 4.6+ legge già
+  // types/ per conto suo, Nuxt 3 no: la riga serve a quello. Non vanno riesportati anche da composables/, altrimenti
+  // Nuxt trova due volte gli stessi nomi e avvisa "Duplicated imports".
+  imports: {
+    dirs: ['types'],
+  },
+
   // types/ non è tra le cartelle che il progetto che estende il layer controlla con TypeScript:
   // senza questo riferimento il suo typecheck non trova le dichiarazioni di @umoteam/editor
   hooks: {

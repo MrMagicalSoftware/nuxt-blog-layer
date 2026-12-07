@@ -7,14 +7,6 @@ import type {
   BlogUploadResult,
 } from '../types/blog'
 
-export type {
-  BlogArticle,
-  BlogArticleCreateInput,
-  BlogArticleSummary,
-  BlogArticleUpdateInput,
-  BlogUploadResult,
-}
-
 // ---- Lato pubblico --------------------------------------------------------
 
 /** Elenco degli articoli pubblicati (senza contenuto). */
