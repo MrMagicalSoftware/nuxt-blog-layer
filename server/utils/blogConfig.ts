@@ -1,11 +1,13 @@
 import { randomBytes } from 'node:crypto'
 import { join, resolve } from 'node:path'
+import { proxySettings, type ProxyConfig } from '../lib/loginLimit'
 
 let temporarySecret: string | null = null
 
 /** Configurazione del blog risolta (percorsi assoluti, limiti in byte/secondi). */
 export function useBlogConfig() {
-  const config = useRuntimeConfig().blog
+  const runtime = useRuntimeConfig()
+  const config = runtime.blog
 
   let sessionSecret = String(config.sessionSecret || '')
   if (!sessionSecret) {
@@ -31,5 +33,8 @@ export function useBlogConfig() {
     mediaDir: join(dataDir, 'uploads'),
     maxUploadBytes: Number(config.maxUploadMb || 50) * 1024 * 1024,
     sessionMaxAge: Math.round(Number(config.sessionHours || 12) * 60 * 60),
+    // Proxy davanti al sito, per l'IP di chi prova ad accedere. Senza valori propri valgono quelli di
+    // nuxt-shield-layer, se il sito lo usa.
+    proxies: proxySettings(config, (runtime as { shield?: ProxyConfig }).shield),
   }
 }

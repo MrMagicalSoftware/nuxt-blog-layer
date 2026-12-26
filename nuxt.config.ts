@@ -11,7 +11,12 @@ const currentDir = dirname(fileURLToPath(import.meta.url))
 //   NUXT_BLOG_DATA_DIR            cartella dati (articoli + media), default ./data
 //   NUXT_BLOG_MAX_UPLOAD_MB       dimensione massima di un file caricato
 //   NUXT_BLOG_SESSION_HOURS       durata della sessione admin
+//   NUXT_BLOG_TRUSTED_PROXIES     proxy fidati oltre a loopback, reti private e Cloudflare (per l'IP di chi fa login)
+//   NUXT_BLOG_CLOUDFLARE          false se il sito non è dietro Cloudflare
 //   NUXT_PUBLIC_BLOG_SITE_URL     URL pubblico del sito (per SEO / JSON-LD)
+//
+// Se NUXT_BLOG_TRUSTED_PROXIES e NUXT_BLOG_CLOUDFLARE non sono impostate e il sito usa anche nuxt-shield-layer,
+// valgono NUXT_SHIELD_TRUSTED_PROXIES e NUXT_SHIELD_CLOUDFLARE.
 export default defineNuxtConfig({
   css: [join(currentDir, './assets/blog.css')],
 
@@ -22,6 +27,9 @@ export default defineNuxtConfig({
       dataDir: './data',
       maxUploadMb: 50,
       sessionHours: 12,
+      // Vuoti: valgono quelli di nuxt-shield-layer se il sito lo usa, altrimenti solo i proxy locali e Cloudflare
+      trustedProxies: '',
+      cloudflare: '',
     },
     public: {
       blog: {

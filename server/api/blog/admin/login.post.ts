@@ -1,10 +1,4 @@
-import {
-  assertBlogLoginAllowed,
-  checkBlogAdminPassword,
-  registerBlogLoginFailure,
-  resetBlogLoginFailures,
-  startBlogAdminSession,
-} from '../../../utils/blogAuth'
+import { checkBlogAdminPassword, countBlogLoginAttempt, startBlogAdminSession } from '../../../utils/blogAuth'
 import { useBlogConfig } from '../../../utils/blogConfig'
 
 export default defineEventHandler(async (event) => {
@@ -15,15 +9,15 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  assertBlogLoginAllowed(event)
+  // Contato prima di leggere la password: vale anche per le richieste mandate tutte insieme
+  const attempt = countBlogLoginAttempt(event)
 
   const body = await readBody<{ password?: unknown }>(event).catch(() => null)
   if (!checkBlogAdminPassword(body?.password)) {
-    registerBlogLoginFailure(event)
     throw createError({ statusCode: 401, message: 'Password non corretta' })
   }
 
-  resetBlogLoginFailures(event)
+  attempt.succeeded()
   startBlogAdminSession(event)
   return { ok: true }
 })

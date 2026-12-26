@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import type { H3Event } from 'h3'
+import { clientIp, createLoginLimiter, limitKey, proxyRules, type ProxyRules } from '../lib/loginLimit'
 import { useBlogConfig } from './blogConfig'
 
 export const BLOG_SESSION_COOKIE = 'blog_admin_session'
@@ -68,42 +69,50 @@ export function endBlogAdminSession(event: H3Event) {
   deleteCookie(event, BLOG_SESSION_COOKIE, { path: '/' })
 }
 
-// ---- Limite tentativi di login (in memoria, per IP) ----------------------
+// ---- Limite dei tentativi di login (in memoria) ---------------------------
+//
+// Al massimo 10 tentativi ogni 15 minuti per indirizzo (per l'IPv6 la rete /64), e 50 da tutti gli indirizzi
+// insieme. Superati i 50, l'accesso resta chiuso fino alla fine dei 15 minuti, tranne che dagli indirizzi da cui
+// l'admin è entrato negli ultimi 30 giorni. Il limite complessivo ferma anche chi ha a disposizione tanti indirizzi,
+// e tiene anche quando il proxy davanti al sito non aggiunge X-Forwarded-For. Come si ricava l'IP è spiegato in
+// server/lib/loginLimit.ts.
 
-const MAX_ATTEMPTS = 10
-const WINDOW_MS = 15 * 60 * 1000
-const attempts = new Map<string, { count: number; resetAt: number }>()
+const loginLimiter = createLoginLimiter({
+  onTotalLimit: until => console.warn(
+    `[nuxt-blog-layer] Login admin: troppi tentativi falliti da più indirizzi. Accesso sospeso fino a `
+    + `${new Date(until).toISOString()}, tranne che dagli indirizzi da cui l'admin è entrato di recente.`,
+  ),
+})
 
-function clientKey(event: H3Event) {
-  return getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+let loginProxyRules: ProxyRules | undefined
+
+/** L'IP reale di chi prova ad accedere (per l'IPv6 la rete /64); "unknown" se non si può stabilire, es. con nuxi dev. */
+function loginKey(event: H3Event) {
+  loginProxyRules ??= proxyRules(useBlogConfig().proxies)
+  const ip = clientIp(
+    loginProxyRules,
+    event.node.req.socket?.remoteAddress,
+    getRequestHeader(event, 'x-forwarded-for'),
+    getRequestHeader(event, 'cf-connecting-ip'),
+  )
+  return ip ? limitKey(ip) : 'unknown'
 }
 
-export function assertBlogLoginAllowed(event: H3Event) {
-  const entry = attempts.get(clientKey(event))
-  if (entry && entry.resetAt > Date.now() && entry.count >= MAX_ATTEMPTS) {
-    const minutes = Math.ceil((entry.resetAt - Date.now()) / 60000)
+/**
+ * Va chiamata prima di leggere la password. Conta subito il tentativo, così il limite vale anche per le richieste
+ * che arrivano tutte insieme, e lancia 429 se ce ne sono stati troppi. Con la password giusta si chiama
+ * `succeeded()`, che toglie il tentativo dal conto.
+ */
+export function countBlogLoginAttempt(event: H3Event) {
+  const key = loginKey(event)
+  const result = loginLimiter.attempt(key)
+  if (!result.allowed) {
+    const minutes = Math.max(1, Math.ceil(result.retryAfterMs / 60000))
+    setResponseHeader(event, 'Retry-After', Math.ceil(result.retryAfterMs / 1000))
     throw createError({
       statusCode: 429,
-      message: `Troppi tentativi di accesso. Riprova tra ${minutes} minuti.`,
+      message: `Troppi tentativi di accesso. Riprova tra ${minutes} ${minutes === 1 ? 'minuto' : 'minuti'}.`,
     })
   }
-}
-
-export function registerBlogLoginFailure(event: H3Event) {
-  const key = clientKey(event)
-  const now = Date.now()
-  const entry = attempts.get(key)
-  if (!entry || entry.resetAt <= now) {
-    attempts.set(key, { count: 1, resetAt: now + WINDOW_MS })
-  } else {
-    entry.count++
-  }
-  // Pulizia occasionale per non far crescere la mappa all'infinito.
-  if (attempts.size > 1000) {
-    for (const [k, v] of attempts) if (v.resetAt <= now) attempts.delete(k)
-  }
-}
-
-export function resetBlogLoginFailures(event: H3Event) {
-  attempts.delete(clientKey(event))
+  return { succeeded: () => loginLimiter.succeeded(key) }
 }

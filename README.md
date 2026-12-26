@@ -51,6 +51,8 @@ export default defineNuxtConfig({
 | `NUXT_BLOG_DATA_DIR` | no | `./data` | Cartella di articoli (`articles.json`) e media (`uploads/`) |
 | `NUXT_BLOG_MAX_UPLOAD_MB` | no | `50` | Dimensione massima di un file caricato |
 | `NUXT_BLOG_SESSION_HOURS` | no | `12` | Durata della sessione admin |
+| `NUXT_BLOG_TRUSTED_PROXIES` | no | — | Proxy fidati oltre a loopback, reti private e Cloudflare (IP o reti CIDR separati da virgola): servono a ricavare l'IP di chi prova ad accedere (punto 6). Se manca, vale `NUXT_SHIELD_TRUSTED_PROXIES` di nuxt-shield-layer |
+| `NUXT_BLOG_CLOUDFLARE` | no | `true` | `false` se il sito non è dietro Cloudflare. Se manca, vale `NUXT_SHIELD_CLOUDFLARE` |
 | `NUXT_PUBLIC_BLOG_SITE_URL` | consigliata | — | Es. `https://www.miosito.it`: serve per canonical e JSON-LD |
 
 Generare un secret robusto:
@@ -237,8 +239,20 @@ eventuali API admin aggiuntive del progetto.
 
 ## 6. Sicurezza
 
-- Password confrontata a tempo costante. Dopo 10 tentativi errati in 15 minuti
-  l'IP viene bloccato temporaneamente.
+- Password confrontata a tempo costante.
+- Limite dei tentativi di accesso, in memoria (un riavvio lo azzera):
+  - 10 ogni 15 minuti per indirizzo; per l'IPv6 conta la rete /64, dentro la quale si può cambiare indirizzo
+    a piacere;
+  - 50 in tutto da tutti gli indirizzi insieme, contro chi ne ha tanti. Oltre, l'accesso resta chiuso fino alla
+    fine dei 15 minuti, tranne che dagli indirizzi da cui l'admin è entrato negli ultimi 30 giorni, e il server lo
+    scrive nel log;
+  - il tentativo si conta prima di leggere la password, così valgono anche le richieste mandate tutte insieme.
+- L'IP di chi prova ad accedere è quello della connessione. Se la connessione arriva da un proxy fidato
+  (loopback, reti private come quella di Docker, Cloudflare, `NUXT_BLOG_TRUSTED_PROXIES`), `X-Forwarded-For` si
+  legge da destra: le voci che il client aggiunge a sinistra non contano. Il proxy davanti al sito deve quindi
+  **aggiungere** l'indirizzo del client a `X-Forwarded-For`: con nginx
+  `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`. Nginx Proxy Manager e Cloudflare lo fanno già.
+  Dietro Cloudflare vale `CF-Connecting-IP`, ma solo se la richiesta è passata davvero da Cloudflare.
 - Cookie di sessione firmato HMAC, `HttpOnly`, `SameSite=Strict`, e `Secure` quando il sito è in https.
 - Ogni API admin verifica la sessione al suo interno, non con un controllo sul percorso.
 - Upload limitato a una lista di estensioni (niente SVG/HTML, che potrebbero eseguire
@@ -257,6 +271,7 @@ cp .playground/.env.example .playground/.env   # imposta la password
 npm run dev        # playground su http://localhost:3000
 npm run build      # build di prova
 npm run typecheck
+npm test           # prove del limite di accesso (Node 22.18 o più recente)
 ```
 
 La cartella `.playground/` è un sito Nuxt minimo che estende il layer, come farebbe un progetto reale.

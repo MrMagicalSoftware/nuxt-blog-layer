@@ -28,7 +28,8 @@
     "dev": "nuxi dev .playground",
     "build": "nuxi build .playground",
     "preview": "node .playground/.output/server/index.mjs",
-    "typecheck": "nuxi typecheck .playground"
+    "typecheck": "nuxi typecheck .playground",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@umoteam/editor": "^10.2.1"
